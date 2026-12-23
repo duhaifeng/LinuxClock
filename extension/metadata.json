@@ -1,0 +1,7 @@
+{
+  "uuid": "linuxclock@linuxclock.local",
+  "name": "LinuxClock",
+  "description": "点击顶栏时钟，弹出带农历、节气和法定假日的万年历。",
+  "shell-version": ["50"],
+  "version-name": "1.0.0"
+}

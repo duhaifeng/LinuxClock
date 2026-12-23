@@ -1,0 +1,108 @@
+.linuxclock-panel {
+  padding: 8px 10px 12px;
+  min-width: 348px;
+  spacing: 6px;
+}
+
+.linuxclock-time {
+  font-size: 40px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.linuxclock-date {
+  font-size: 14px;
+  text-align: center;
+}
+
+.linuxclock-lunar {
+  font-size: 13px;
+  text-align: center;
+  padding-bottom: 6px;
+}
+
+.linuxclock-toolbar {
+  spacing: 6px;
+  padding: 4px 0 8px;
+}
+
+.linuxclock-month {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.linuxclock-nav-button,
+.linuxclock-today-button {
+  min-width: 28px;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+
+.linuxclock-weekheader {
+  padding-bottom: 4px;
+}
+
+.linuxclock-weekday {
+  font-size: 12px;
+  text-align: center;
+}
+
+.linuxclock-grid {
+  spacing-rows: 4px;
+  spacing-columns: 4px;
+}
+
+.linuxclock-day {
+  min-width: 44px;
+  min-height: 46px;
+  padding: 3px 2px 4px;
+  border-radius: 8px;
+}
+
+.linuxclock-day.other-month {
+  opacity: 0.38;
+}
+
+.linuxclock-day.weekend .linuxclock-day-number {
+  color: #e35d6a;
+}
+
+.linuxclock-day.today {
+  background-color: rgba(53, 132, 228, 0.28);
+}
+
+.linuxclock-day.selected {
+  border: 1px solid rgba(53, 132, 228, 0.9);
+}
+
+.linuxclock-day-number {
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.linuxclock-day-sub {
+  font-size: 10px;
+  text-align: center;
+}
+
+.linuxclock-mark-rest,
+.linuxclock-mark-work {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 0 2px;
+}
+
+.linuxclock-mark-rest {
+  color: #e35d6a;
+}
+
+.linuxclock-mark-work {
+  color: #3584e4;
+}
+
+.linuxclock-detail {
+  padding-top: 8px;
+  font-size: 12px;
+  text-align: center;
+}

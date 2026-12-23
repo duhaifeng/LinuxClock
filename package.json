@@ -1,0 +1,11 @@
+{
+  "name": "linuxclock",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "GNOME 顶栏时钟与农历万年历",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "install-extension": "bash scripts/install.sh"
+  }
+}
