@@ -4,6 +4,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {formatTopBarClock} from './lib/clockFormat.js';
+import {ensureHolidayYears} from './lib/holidayLoader.js';
 import {LinuxClockPanel} from './ui/panel.js';
 
 export default class LinuxClockExtension extends Extension {
@@ -20,6 +21,9 @@ export default class LinuxClockExtension extends Extension {
 
         this._panel = new LinuxClockPanel();
         this._dateMenu.menu.box.add_child(this._panel);
+
+        const year = new Date().getFullYear();
+        ensureHolidayYears([year, year + 1], () => this._panel?.refresh());
 
         this._openStateId = this._dateMenu.menu.connect('open-state-changed', (_menu, isOpen) => {
             if (isOpen)

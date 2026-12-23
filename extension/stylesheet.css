@@ -1,49 +1,62 @@
 .linuxclock-panel {
-  padding: 8px 10px 12px;
-  min-width: 348px;
-  spacing: 6px;
+  padding: 14px 18px 16px;
+  min-width: 460px;
+  spacing: 4px;
 }
 
 .linuxclock-time {
-  font-size: 40px;
-  font-weight: 700;
+  font-size: 56px;
+  font-weight: 300;
+  font-feature-settings: "tnum";
   text-align: center;
 }
 
 .linuxclock-date {
-  font-size: 14px;
+  font-size: 17px;
   text-align: center;
-}
-
-.linuxclock-lunar {
-  font-size: 13px;
-  text-align: center;
-  padding-bottom: 6px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.3);
 }
 
 .linuxclock-toolbar {
-  spacing: 6px;
-  padding: 4px 0 8px;
+  spacing: 10px;
+  padding: 10px 0 8px;
+}
+
+.linuxclock-month-button {
+  padding: 6px 10px;
+  border-radius: 10px;
 }
 
 .linuxclock-month {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 23px;
+  font-weight: 700;
+  text-align: center;
 }
 
-.linuxclock-nav-button,
-.linuxclock-today-button {
-  min-width: 28px;
-  padding: 4px 8px;
-  border-radius: 8px;
+.linuxclock-nav-button {
+  min-width: 56px;
+  min-height: 44px;
+  border-radius: 12px;
+  font-size: 28px;
+  font-weight: 700;
+  background-color: rgba(128, 128, 128, 0.16);
+}
+
+.linuxclock-month-button:hover,
+.linuxclock-nav-button:hover {
+  background-color: rgba(128, 128, 128, 0.3);
 }
 
 .linuxclock-weekheader {
-  padding-bottom: 4px;
+  spacing: 4px;
+  padding-bottom: 6px;
 }
 
 .linuxclock-weekday {
-  font-size: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #9a9996;
   text-align: center;
 }
 
@@ -53,56 +66,78 @@
 }
 
 .linuxclock-day {
-  min-width: 44px;
-  min-height: 46px;
-  padding: 3px 2px 4px;
-  border-radius: 8px;
+  min-width: 60px;
+  min-height: 58px;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 14px;
 }
 
-.linuxclock-day.other-month {
-  opacity: 0.38;
-}
-
-.linuxclock-day.weekend .linuxclock-day-number {
-  color: #e35d6a;
-}
-
-.linuxclock-day.today {
-  background-color: rgba(53, 132, 228, 0.28);
-}
-
-.linuxclock-day.selected {
-  border: 1px solid rgba(53, 132, 228, 0.9);
+.linuxclock-day:hover {
+  background-color: rgba(128, 128, 128, 0.2);
 }
 
 .linuxclock-day-number {
-  font-size: 14px;
-  font-weight: 600;
-  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
 }
 
 .linuxclock-day-sub {
-  font-size: 10px;
-  text-align: center;
+  font-size: 13px;
+  color: #b8b6b3;
+}
+
+.linuxclock-day.weekend .linuxclock-day-number {
+  color: #ff7b86;
+}
+
+.linuxclock-day.special .linuxclock-day-sub {
+  color: #ffbe85;
+}
+
+.linuxclock-day.other-month .linuxclock-day-number,
+.linuxclock-day.other-month .linuxclock-day-sub,
+.linuxclock-day.other-month .linuxclock-mark-rest,
+.linuxclock-day.other-month .linuxclock-mark-work {
+  color: #75747a;
+}
+
+.linuxclock-day.selected {
+  border-color: #ffbe85;
+}
+
+.linuxclock-day.today,
+.linuxclock-day.today:hover {
+  background-color: #ffbe85;
+  border-color: #ffbe85;
+}
+
+.linuxclock-day.today .linuxclock-day-number,
+.linuxclock-day.today .linuxclock-day-sub,
+.linuxclock-day.today .linuxclock-mark-rest,
+.linuxclock-day.today .linuxclock-mark-work {
+  color: #3a1c00;
 }
 
 .linuxclock-mark-rest,
 .linuxclock-mark-work {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
-  padding: 0 2px;
+  padding: 1px 2px;
 }
 
 .linuxclock-mark-rest {
-  color: #e35d6a;
+  color: #ff7b86;
 }
 
 .linuxclock-mark-work {
-  color: #3584e4;
+  color: #62a0ea;
 }
 
 .linuxclock-detail {
-  padding-top: 8px;
-  font-size: 12px;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(128, 128, 128, 0.3);
+  font-size: 15px;
   text-align: center;
 }

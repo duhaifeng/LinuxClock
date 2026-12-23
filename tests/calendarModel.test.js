@@ -35,7 +35,15 @@ test('初一显示农历月份', () => {
     assert.equal(cell.lunarText, '正月');
 });
 
-test('选中日详情包含农历和节日', () => {
-    assert.equal(describeDay(2026, 2, 17), '农历正月初一  春节  休 · 春节');
-    assert.equal(describeDay(2026, 12, 23), '农历冬月十五');
+test('选中其他日期时显示日期、农历、节日和放假', () => {
+    const today = {year: 2026, month: 12, day: 23};
+    assert.equal(describeDay({year: 2026, month: 2, day: 17}, today), '2月17日 周二 · 农历正月初一 · 春节 · 春节放假');
+    assert.equal(describeDay({year: 2026, month: 2, day: 14}, today), '2月14日 周六 · 农历腊月廿七 · 情人节 · 春节调休上班');
+});
+
+test('选中今天时不重复顶部已有的农历', () => {
+    const plain = {year: 2026, month: 12, day: 23};
+    assert.equal(describeDay(plain, plain), '');
+    const festival = {year: 2026, month: 2, day: 17};
+    assert.equal(describeDay(festival, festival), '春节 · 春节放假');
 });

@@ -82,14 +82,21 @@ export function buildMonthGrid(year, month, selected, today = selected) {
     };
 }
 
-export function describeDay(year, month, day) {
-    const cell = buildCell(year, month, day, true, null, null);
-    const parts = [cell.lunarDateText === '农历超出支持范围' ? cell.lunarDateText : `农历${cell.lunarDateText}`];
+// 面板顶部已显示今天的日期和农历，选中今天时这里只返回节日、节气和放假信息
+export function describeDay(date, today) {
+    const {year, month, day} = date;
+    const cell = buildCell(year, month, day, true, today, date);
+    const parts = [];
+    if (!cell.isToday) {
+        const weekday = WEEKDAY_LABELS[(new Date(year, month - 1, day).getDay() + 6) % 7];
+        parts.push(`${month}月${day}日 周${weekday}`);
+        parts.push(cell.lunarDateText === '农历超出支持范围' ? cell.lunarDateText : `农历${cell.lunarDateText}`);
+    }
     if (cell.festivals.length > 0)
         parts.push(cell.festivals.join('、'));
     if (cell.solarTerm && !cell.festivals.includes(cell.solarTerm))
         parts.push(cell.solarTerm);
     if (cell.holidayName)
-        parts.push(`${cell.holidayMark} · ${cell.holidayName}`);
-    return parts.join('  ');
+        parts.push(`${cell.holidayName}${cell.holidayMark === '休' ? '放假' : '上班'}`);
+    return parts.join(' · ');
 }

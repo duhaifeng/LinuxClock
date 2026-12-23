@@ -62,6 +62,39 @@ const TABLE = new Map();
 for (const [year, month, day, mark, name] of RAW)
     TABLE.set(`${year}-${month}-${day}`, {mark, name});
 
+export function parseHolidayCn(payload) {
+    if (!payload || !Number.isInteger(payload.year) || !Array.isArray(payload.days))
+        throw new Error('节假日数据格式无效');
+
+    const days = payload.days.map(item => {
+        if (!item || typeof item.date !== 'string' || typeof item.name !== 'string' || typeof item.isOffDay !== 'boolean')
+            throw new Error('节假日数据格式无效');
+        const [year, month, day] = item.date.split('-').map(Number);
+        if (!year || !month || !day)
+            throw new Error('节假日数据格式无效');
+        return {
+            year,
+            month,
+            day,
+            mark: item.isOffDay ? '休' : '班',
+            name: item.isOffDay ? item.name : `${item.name}调休`,
+        };
+    });
+
+    return {year: payload.year, days};
+}
+
+export function applyHolidayYear(year, parsedDays) {
+    for (const key of [...TABLE.keys()]) {
+        if (key.startsWith(`${year}-`))
+            TABLE.delete(key);
+    }
+    for (const item of parsedDays) {
+        if (item.year === year)
+            TABLE.set(`${item.year}-${item.month}-${item.day}`, {mark: item.mark, name: item.name});
+    }
+}
+
 export function getHolidayInfo(year, month, day) {
     return TABLE.get(`${year}-${month}-${day}`) ?? null;
 }

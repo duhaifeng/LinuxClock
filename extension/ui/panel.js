@@ -5,6 +5,7 @@ import St from 'gi://St';
 
 import {buildMonthGrid, describeDay} from '../lib/calendarModel.js';
 import {formatMonthTitle, formatPanelDate, formatPanelLunar, formatPanelTime} from '../lib/clockFormat.js';
+import {ensureHolidayYear} from '../lib/holidayLoader.js';
 
 function todayParts(date = new Date()) {
     return {
@@ -31,10 +32,8 @@ class LinuxClockPanel extends St.BoxLayout {
 
         this._timeLabel = new St.Label({style_class: 'linuxclock-time'});
         this._dateLabel = new St.Label({style_class: 'linuxclock-date'});
-        this._lunarLabel = new St.Label({style_class: 'linuxclock-lunar'});
         this.add_child(this._timeLabel);
         this.add_child(this._dateLabel);
-        this.add_child(this._lunarLabel);
 
         this.add_child(this._buildToolbar());
         this.add_child(this._buildWeekHeader());
@@ -43,6 +42,7 @@ class LinuxClockPanel extends St.BoxLayout {
             style_class: 'linuxclock-grid',
             layout_manager: new Clutter.GridLayout({
                 orientation: Clutter.Orientation.VERTICAL,
+                column_homogeneous: true,
             }),
         });
         this.add_child(this._grid);
@@ -65,24 +65,24 @@ class LinuxClockPanel extends St.BoxLayout {
         });
 
         this._prevButton = this._makeNavButton('‹', () => this._shiftMonth(-1));
+        this._monthButton = new St.Button({
+            style_class: 'linuxclock-month-button',
+            x_expand: true,
+            can_focus: true,
+        });
         this._monthLabel = new St.Label({
             style_class: 'linuxclock-month',
             x_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
         });
         this._monthLabel.clutter_text.x_align = Clutter.ActorAlign.CENTER;
+        this._monthButton.set_child(this._monthLabel);
+        this._monthButton.connect('clicked', () => this.showToday());
         this._nextButton = this._makeNavButton('›', () => this._shiftMonth(1));
-        this._todayButton = new St.Button({
-            style_class: 'linuxclock-today-button',
-            label: '今天',
-            can_focus: true,
-        });
-        this._todayButton.connect('clicked', () => this.showToday());
 
         bar.add_child(this._prevButton);
-        bar.add_child(this._monthLabel);
+        bar.add_child(this._monthButton);
         bar.add_child(this._nextButton);
-        bar.add_child(this._todayButton);
         return bar;
     }
 
@@ -113,8 +113,7 @@ class LinuxClockPanel extends St.BoxLayout {
     tick() {
         const now = new Date();
         this._timeLabel.set_text(formatPanelTime(now));
-        this._dateLabel.set_text(formatPanelDate(now));
-        this._lunarLabel.set_text(formatPanelLunar(now));
+        this._dateLabel.set_text(`${formatPanelDate(now)} · ${formatPanelLunar(now)}`);
     }
 
     showToday() {
@@ -122,6 +121,10 @@ class LinuxClockPanel extends St.BoxLayout {
         this._viewYear = today.year;
         this._viewMonth = today.month;
         this._selected = today;
+        this._rebuildGrid();
+    }
+
+    refresh() {
         this._rebuildGrid();
     }
 
@@ -147,7 +150,14 @@ class LinuxClockPanel extends St.BoxLayout {
             });
         });
 
-        this._detailLabel.set_text(describeDay(this._selected.year, this._selected.month, this._selected.day));
+        const detail = describeDay(this._selected, today);
+        this._detailLabel.set_text(detail);
+        this._detailLabel.visible = detail !== '';
+        ensureHolidayYear(this._viewYear, () => this._rebuildGrid());
+        if (this._viewMonth === 1)
+            ensureHolidayYear(this._viewYear - 1, () => this._rebuildGrid());
+        if (this._viewMonth === 12)
+            ensureHolidayYear(this._viewYear + 1, () => this._rebuildGrid());
     }
 
     _createDayButton(cell) {
@@ -164,6 +174,8 @@ class LinuxClockPanel extends St.BoxLayout {
             classes.push('rest');
         if (cell.holidayMark === '班')
             classes.push('work');
+        if (cell.festivals.length > 0 || cell.solarTerm)
+            classes.push('special');
 
         const button = new St.Button({
             style_class: classes.join(' '),
@@ -171,37 +183,46 @@ class LinuxClockPanel extends St.BoxLayout {
             x_expand: true,
         });
 
+        // 「休/班」叠放在右上角，不占位置，保证日期数字始终居中
+        const content = new St.Widget({
+            layout_manager: new Clutter.BinLayout(),
+            x_expand: true,
+            y_expand: true,
+        });
+        button.set_child(content);
+
         const box = new St.BoxLayout({
             orientation: Clutter.Orientation.VERTICAL,
             x_expand: true,
+            y_expand: true,
+            y_align: Clutter.ActorAlign.CENTER,
         });
-        button.set_child(box);
+        content.add_child(box);
 
-        const top = new St.BoxLayout({x_expand: true});
-        const dayLabel = new St.Label({
+        box.add_child(new St.Label({
             text: String(cell.day),
             style_class: 'linuxclock-day-number',
-            x_expand: true,
-        });
-        dayLabel.clutter_text.x_align = Clutter.ActorAlign.CENTER;
-        top.add_child(dayLabel);
-
-        if (cell.holidayMark) {
-            const mark = new St.Label({
-                text: cell.holidayMark,
-                style_class: cell.holidayMark === '休' ? 'linuxclock-mark-rest' : 'linuxclock-mark-work',
-            });
-            top.add_child(mark);
-        }
-        box.add_child(top);
+            x_align: Clutter.ActorAlign.CENTER,
+        }));
 
         const sub = new St.Label({
             text: cell.subtitle,
             style_class: 'linuxclock-day-sub',
+            x_align: Clutter.ActorAlign.CENTER,
         });
-        sub.clutter_text.x_align = Clutter.ActorAlign.CENTER;
         sub.clutter_text.ellipsize = Pango.EllipsizeMode.END;
         box.add_child(sub);
+
+        if (cell.holidayMark) {
+            content.add_child(new St.Label({
+                text: cell.holidayMark,
+                style_class: cell.holidayMark === '休' ? 'linuxclock-mark-rest' : 'linuxclock-mark-work',
+                x_expand: true,
+                y_expand: true,
+                x_align: Clutter.ActorAlign.END,
+                y_align: Clutter.ActorAlign.START,
+            }));
+        }
 
         button.connect('clicked', () => {
             this._selected = {year: cell.year, month: cell.month, day: cell.day};
